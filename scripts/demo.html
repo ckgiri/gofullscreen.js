@@ -1,49 +1,150 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width" />
-  <title>gofullscreen.js demo</title>
-  <style>
-    body {
-      margin: 40px auto;
-      max-width: 600px;
-      padding: 0 16px;
-      font:
-        16px/1.5 system-ui,
-        sans-serif;
-    }
-    #card {
-      display: grid;
-      place-content: center;
-      gap: 12px;
-      height: 240px;
-      background: #14324a;
-      color: #fff;
-      text-align: center;
-    }
-    button {
-      padding: 8px 12px;
-      font: inherit;
-    }
-  </style>
-  <h1>gofullscreen.js</h1>
-  <div id="card">
-    <strong id="text">Not in full screen</strong>
-    <button id="toggle">Full screen</button>
-  </div>
-  <p><button id="page">Show the whole page</button></p>
-  <p>Mode for the card: <code id="mode"></code></p>
-  <script type="module">
-    import { fullscreenMode, onFullscreenChange, toggleFullscreen } from '/index.js';
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>gofullscreen.js demo</title>
+    <meta
+      name="description"
+      content="Shows any element of a web page in full screen, also on iPhones. Try it on your device."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4' fill='none' stroke='%231f6f8b' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --line: light-dark(#d5dbe0, #37424b);
+        --soft: light-dark(#f3f6f8, #1d252b);
+        --main: #1f6f8b;
+      }
+      body {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 40px 16px 64px;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        background: light-dark(#fff, #14191d);
+        color: light-dark(#1b242b, #e4eaee);
+      }
+      h1 {
+        margin: 0;
+        font-size: 32px;
+        line-height: 1.2;
+      }
+      h2 {
+        margin: 40px 0 4px;
+        font-size: 20px;
+      }
+      p {
+        margin: 4px 0 12px;
+      }
+      a {
+        color: light-dark(#17617a, #7cc4dc);
+      }
+      button {
+        min-height: 44px;
+        padding: 8px 16px;
+        font: inherit;
+        border: 0;
+        border-radius: 6px;
+        background: var(--main);
+        color: #fff;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid #f2b134;
+        outline-offset: 2px;
+      }
+      pre,
+      #status {
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--soft);
+        overflow-x: auto;
+      }
+      #card {
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 12px;
+        height: 240px;
+        background: #14324a;
+        color: #fff;
+        font-size: 20px;
+      }
+      #card button {
+        font-size: 16px;
+        background: #fff;
+        color: #14324a;
+      }
+      iframe {
+        width: 100%;
+        height: 200px;
+        box-sizing: border-box;
+        border: 1px solid var(--line);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>gofullscreen.js</h1>
+    <p>Shows any element of a web page in full screen, also on iPhones.</p>
+    <pre><code>npm install gofullscreen</code></pre>
+    <p>
+      <a href="https://github.com/ckgiri/gofullscreen.js">Code and guide on GitHub</a>, or
+      <a href="https://www.npmjs.com/package/gofullscreen">the package on npm</a>
+    </p>
+    <p id="status" role="status">Your browser: checking</p>
 
-    const get = (id) => document.getElementById(id);
-    const run = (element) => toggleFullscreen(element).catch((error) => alert(error.message));
-    get('mode').textContent = fullscreenMode(get('card'));
-    get('toggle').onclick = () => run(get('card'));
-    get('page').onclick = () => run();
-    onFullscreenChange((element) => {
-      get('text').textContent = element ? 'In full screen' : 'Not in full screen';
-      get('toggle').textContent = element ? 'Close' : 'Full screen';
-    });
-  </script>
+    <h2>One element</h2>
+    <p>Press Escape or the button to go back.</p>
+    <div id="card">
+      <span id="text">Not in full screen</span>
+      <button id="toggle">Full screen</button>
+    </div>
+
+    <h2>The whole page</h2>
+    <p>iPhones cannot do this, so the button shows an error there.</p>
+    <button id="page">Show the whole page</button>
+
+    <h2>A frame without permission</h2>
+    <p>The browser refuses full screen inside of this frame. The element covers the frame instead.</p>
+    <iframe
+      id="frame"
+      title="Frame without permission for full screen"
+      allow="fullscreen 'none'"
+      srcdoc="<!doctype html><html lang='en'><meta charset='utf-8'><style>body{margin:16px;font:16px/1.5 system-ui,sans-serif;background:#fff;color:#1b242b}#box{padding:12px;background:#14324a;color:#fff}button{min-height:44px;padding:8px 16px;font:inherit}</style><p>Text of the frame</p><div id='box'><button>Cover the frame</button></div><script type='module'>import{toggleFullscreen,onFullscreenChange}from'./index.js';const box=document.querySelector('#box'),button=document.querySelector('button');button.onclick=()=>toggleFullscreen(box).catch((error)=>{button.textContent=error.message});onFullscreenChange((element)=>{button.textContent=element?'Go back':'Cover the frame'})</script></html>"
+    ></iframe>
+
+    <h2>The code</h2>
+    <pre><code>import { toggleFullscreen } from 'gofullscreen';
+
+button.addEventListener('click', () =&gt; toggleFullscreen(card));</code></pre>
+
+    <script type="module">
+      import { fullscreenMode, onFullscreenChange, toggleFullscreen } from './index.js';
+
+      const get = (id) => document.getElementById(id);
+      const results = {
+        screen: 'Your browser has a real full screen mode.',
+        window: 'Your browser has no full screen mode for elements, so they cover the window.',
+      };
+      get('status').textContent = results[fullscreenMode(get('card'))];
+      const run = (element) =>
+        toggleFullscreen(element).catch((error) => {
+          get('status').textContent = error.message;
+          get('status').scrollIntoView({ block: 'center' });
+        });
+      get('toggle').onclick = () => run(get('card'));
+      get('page').onclick = () => run();
+      onFullscreenChange((element) => {
+        get('text').textContent = element === get('card') ? 'In full screen' : 'Not in full screen';
+        get('toggle').textContent = element === get('card') ? 'Go back' : 'Full screen';
+        get('page').textContent = element === document.documentElement ? 'Go back' : 'Show the whole page';
+      });
+    </script>
+  </body>
 </html>

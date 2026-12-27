@@ -59,8 +59,11 @@ async function click(page, code, argument) {
 }
 
 const same = (a, b) => assert.deepEqual(a, b);
-const state = async (page) => {
-  // The event of the browser can come shortly after the promise.
+const state = async (page, count) => {
+  // The event of the browser can come after the promise, and late on slow machines.
+  await page
+    .waitForFunction((expected) => window.changes.length >= expected, count, { timeout: 5000 })
+    .catch(() => undefined);
   await page.waitForTimeout(150);
   return page.evaluate(() => {
     const element = window.fullscreen.fullscreenElement();
@@ -87,16 +90,16 @@ const tests = {
     same(await page.evaluate(() => window.fullscreen.fullscreenMode()), 'screen');
     same(await click(page, 'go', '#box'), 'screen');
     assert.equal(await page.evaluate(() => document.fullscreenElement?.id), 'box');
-    same(await state(page), ['box', ['box']]);
+    same(await state(page, 1), ['box', ['box']]);
     same(await page.evaluate(() => window.fullscreen.toggleFullscreen(document.querySelector('#box'))), null);
-    same(await state(page), [null, [null]]);
+    same(await state(page, 1), [null, [null]]);
     await page.evaluate(() => window.fullscreen.leaveFullscreen());
     same(await click(page, 'go', undefined), 'screen');
     assert.equal(await page.evaluate(() => document.fullscreenElement === document.documentElement), true);
   },
   async 'elements in a shadow root'(page) {
     same(await click(page, 'goShadow'), 'screen');
-    assert.equal((await state(page))[0], 'deep');
+    assert.equal((await state(page, 1))[0], 'deep');
   },
   async 'errors arrive'(page) {
     const message = await page.evaluate(() => window.go('#box').catch((error) => error.name));
@@ -151,7 +154,7 @@ const tests = {
     const size = await page.locator('#box').boundingBox();
     same(await click(page, 'go', '#box'), 'window');
     assert.equal(await isTop(page), true);
-    same(await state(page), ['box', ['box']]);
+    same(await state(page, 1), ['box', ['box']]);
     const style = await page.evaluate(() => {
       const { color, paddingTop, borderTopWidth, backgroundColor, display } = getComputedStyle(
         document.querySelector('#box'),
@@ -169,7 +172,7 @@ const tests = {
     // Going again changes nothing.
     same(await page.evaluate(() => window.go('#box')), 'window');
     await page.keyboard.press('Escape');
-    same(await state(page), [null, [null]]);
+    same(await state(page, 1), [null, [null]]);
     same(
       await page.evaluate(() => [
         document.querySelector('#box').outerHTML,
@@ -185,9 +188,9 @@ const tests = {
     await page.evaluate(() => window.fullscreen.leaveFullscreen());
     await page.evaluate(() => window.go('#box'));
     await page.evaluate(() => window.go('#over'));
-    same(await state(page), ['over', ['box', null, 'box', null, 'over']]);
+    same(await state(page, 5), ['over', ['box', null, 'box', null, 'over']]);
     await page.evaluate(() => document.querySelector('#over').remove());
-    same(await state(page), [null, [null]]);
+    same(await state(page, 1), [null, [null]]);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), 'visible');
     assert.match(
       await page.evaluate(() => window.fullscreen.goFullscreen(document.createElement('p')).catch(String)),
@@ -213,7 +216,7 @@ const tests = {
       await page.evaluate(() => window.go('#box', { fallback: false }).catch(String)),
       /cannot show the element/,
     );
-    same(await state(page), [null, []]);
+    same(await state(page, 0), [null, []]);
   },
   async 'iphone: videos open in the player'(page) {
     const result = await page.evaluate(async () => {
@@ -235,7 +238,7 @@ const tests = {
       return [...list, window.fullscreen.isFullscreen(video)];
     });
     same(result, ['video', 'video', true, 'video', false]);
-    same(await state(page), [null, ['video', null]]);
+    same(await state(page, 2), [null, ['video', null]]);
   },
 
   async 'old safari: names with a prefix'(page) {
@@ -244,9 +247,9 @@ const tests = {
       'screen',
     ]);
     same(await click(page, 'go', '#box'), 'screen');
-    same(await state(page), ['box', ['box']]);
+    same(await state(page, 1), ['box', ['box']]);
     await page.evaluate(() => window.fullscreen.leaveFullscreen());
-    same(await state(page), [null, [null]]);
+    same(await state(page, 1), [null, [null]]);
   },
 };
 

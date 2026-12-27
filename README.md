@@ -6,6 +6,8 @@ Shows any element of a web page in full screen, also on iPhones.
 [![CI](https://github.com/ckgiri/gofullscreen.js/actions/workflows/ci.yml/badge.svg)](https://github.com/ckgiri/gofullscreen.js/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
+**[Try the demo](https://ckgiri.github.io/gofullscreen.js/)**
+
 - iPhones have no full screen mode for elements. There, the element covers the browser window instead.
 - The same happens in frames that have no permission for full screen.
 - Videos on iPhones open in the full screen player of the phone.

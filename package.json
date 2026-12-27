@@ -16,7 +16,7 @@
     "presentation",
     "kiosk"
   ],
-  "homepage": "https://github.com/ckgiri/gofullscreen.js#readme",
+  "homepage": "https://ckgiri.github.io/gofullscreen.js/",
   "bugs": {
     "url": "https://github.com/ckgiri/gofullscreen.js/issues"
   },
@@ -59,7 +59,8 @@
     "check": "npm run lint && npm run format:check && npm run test && npm run check:package",
     "prepublishOnly": "npm run check",
     "test:browser": "npm run build && node scripts/browsers.mjs",
-    "demo": "npm run build && node scripts/demo.mjs"
+    "demo": "npm run build && node scripts/demo.mjs",
+    "build:site": "npm run build && node scripts/site.mjs"
   },
   "publishConfig": {
     "access": "public"
