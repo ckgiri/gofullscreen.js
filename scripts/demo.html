@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <title>gofullscreen.js demo</title>
+  <style>
+    body {
+      margin: 40px auto;
+      max-width: 600px;
+      padding: 0 16px;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    #card {
+      display: grid;
+      place-content: center;
+      gap: 12px;
+      height: 240px;
+      background: #14324a;
+      color: #fff;
+      text-align: center;
+    }
+    button {
+      padding: 8px 12px;
+      font: inherit;
+    }
+  </style>
+  <h1>gofullscreen.js</h1>
+  <div id="card">
+    <strong id="text">Not in full screen</strong>
+    <button id="toggle">Full screen</button>
+  </div>
+  <p><button id="page">Show the whole page</button></p>
+  <p>Mode for the card: <code id="mode"></code></p>
+  <script type="module">
+    import { fullscreenMode, onFullscreenChange, toggleFullscreen } from '/index.js';
+
+    const get = (id) => document.getElementById(id);
+    const run = (element) => toggleFullscreen(element).catch((error) => alert(error.message));
+    get('mode').textContent = fullscreenMode(get('card'));
+    get('toggle').onclick = () => run(get('card'));
+    get('page').onclick = () => run();
+    onFullscreenChange((element) => {
+      get('text').textContent = element ? 'In full screen' : 'Not in full screen';
+      get('toggle').textContent = element ? 'Close' : 'Full screen';
+    });
+  </script>
+</html>
